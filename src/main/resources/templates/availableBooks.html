@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Book Store | Available Books</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/0faddc1af8.js" crossorigin="anonymous"></script>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #c7c6ff, #eaeaff); }
+        .navbar { background: #111 !important; }
+        .page-wrapper { padding: 40px 60px; }
+        .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; }
+        .book-card { background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.08); transition: transform 0.2s ease; }
+        .book-card:hover { transform: translateY(-4px); }
+        .book-img { height: 260px; background: #f1f1f1; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #777; }
+        .book-body { padding: 15px; text-align: center; }
+        .book-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+        .book-author { font-size: 13px; color: #777; margin-bottom: 10px; }
+        .book-price { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+        .book-actions { display: flex; justify-content: center; gap: 10px; }
+        .btn-cart { background: #ff6f3c; color: #fff; border: none; padding: 6px 14px; font-size: 13px; border-radius: 3px; }
+        .btn-cart:hover { background: #e85d2f; color: #fff; }
+        .icon-btn { background: #f1f1f1; border: none; padding: 6px 8px; border-radius: 3px; }
+        .icon-btn:hover { background: #e3e3e3; }
+		
+		/* CATEGORY & SEARCH SECTION */
+		   .filter-section {
+		       background: #f7f7f7;
+		       padding: 25px 60px;
+		       box-shadow: inset 0 -1px 0 rgba(0,0,0,0.08);
+		   }
+
+		   .search-box {
+		       display: flex;
+		       max-width: 420px;
+		       margin-bottom: 18px;
+		   }
+
+		   .search-box input {
+		       border-radius: 3px 0 0 3px;
+		       border: 1px solid #ccc;
+		       padding: 8px 12px;
+		       flex: 1;
+		       font-size: 14px;
+		   }
+
+		   .search-box button {
+		       border-radius: 0 3px 3px 0;
+		       border: none;
+		       background: #111;
+		       color: #fff;
+		       padding: 0 14px;
+		   }
+
+		   .category-list {
+		       display: flex;
+		       gap: 12px;
+		       flex-wrap: wrap;
+		   }
+
+		   .category-list a {
+		       padding: 6px 16px;
+		       background: #fff;
+		       border: 1px solid #ddd;
+		       border-radius: 3px;
+		       font-size: 13px;
+		       text-decoration: none;
+		       color: #333;
+		       transition: all 0.2s ease;
+		   }
+
+		   .category-list a.active,
+		   .category-list a:hover {
+		       background: #111;
+		       color: #fff;
+		       border-color: #111;
+		   }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/home" style="padding-left: 20px;">Book Store</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto" style="padding-left: 30%;">
+                <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/available_books">Available Books</a></li>
+                <li class="nav-item"><a class="nav-link" href="/book_register">New Book Register</a></li>
+            </ul>
+
+            <a href="/my_books" class="btn btn-outline-light me-3">
+                <i class="fa-solid fa-cart-shopping"></i> Cart
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- SEARCH & CATEGORY SECTION -->
+<div class="filter-section">
+
+    <!-- SEARCH BAR -->
+    <div class="search-box">
+        <input type="text" placeholder="Search books...">
+        <button>
+            <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="category-list">
+        <a href="#" class="active">Biography</a>
+        <a href="#">Fiction</a>
+        <a href="#">Health & Fitness</a>
+        <a href="#">History</a>
+        <a href="#">Mystery</a>
+        <a href="#">Politics</a>
+        <a href="#">Religion</a>
+        <a href="#" style="background:#ff6f3c;color:#fff;border-color:#ff6f3c;">Sale</a>
+    </div>
+
+</div>
+
+
+<!-- CONTENT -->
+<div class="page-wrapper">
+    <div class="book-grid">
+
+        <!-- BOOK CARD -->
+        <div class="book-card" th:each="b : ${book}">
+
+            <div class="book-img">
+                <!-- ✅ Use b.image instead of book.image -->
+				<img th:src="@{'/images/' + ${b.image}}" 
+				     alt="Book Cover" 
+				     style="width:200px; height:250px; object-fit:cover;">
+            </div>
+
+            <div class="book-body">
+                <div class="book-title" th:text="${b.name}"></div>
+                <div class="book-author" th:text="${b.author}"></div>
+                <div class="book-price">
+                    ₹<span th:text="${b.price}"></span>
+                </div>
+
+                <div class="book-actions">
+                    <a th:href="@{/list/{id}(id=${b.id})}" class="btn-cart">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                    </a>
+
+                    <a th:href="@{/editBook/{id}(id=${b.id})}" class="icon-btn" style="color:brown;">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </a>
+
+                    <a th:href="@{/deleteBook/{id}(id=${b.id})}" class="icon-btn" style="color:red;">
+                        <i class="fa-solid fa-trash"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

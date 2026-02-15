@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Book Store | Register</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/0faddc1af8.js" crossorigin="anonymous"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #c7c6ff, #eaeaff);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: #111 !important;
+        }
+
+        .page-wrapper {
+            min-height: calc(100vh - 56px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 0;
+        }
+
+        .register-card {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            background: #fff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+        }
+
+        /* IMAGE PANEL */
+        .image-panel {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(88,72,255,0.9), rgba(122,90,255,0.95));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-preview {
+            width: 260px;
+            height: 320px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* FORM PANEL */
+        .form-panel {
+            flex: 1;
+            padding: 50px 45px;
+        }
+
+        .form-panel h3 {
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .form-control, textarea {
+            border-radius: 10px;
+            background: #f7f8fc;
+            border: 1px solid #e1e3f0;
+        }
+
+        .form-control:focus, textarea:focus {
+            box-shadow: none;
+            border-color: #6c63ff;
+            background: #fff;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border: none;
+            padding: 12px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        @media (max-width: 768px) {
+            .register-card {
+                flex-direction: column;
+            }
+
+            .image-panel {
+                padding: 30px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/home" style="padding-left: 20px;">Book Store</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav me-auto" style="padding-left: 30%;">
+                <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/available_books">Available Books</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Info</a></li>
+				<li class="nav-item"><a class="nav-link" href="#">About Us</a></li>
+            </ul>
+
+            <a href="/my_books" class="btn btn-outline-light me-3">
+                <i class="fa-solid fa-cart-shopping"></i> Cart
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- CONTENT -->
+<div class="page-wrapper">
+    <div class="register-card">
+
+        <!-- IMAGE PREVIEW -->
+        <div class="image-panel">
+            <div class="image-preview" id="previewBox">
+                Upload Book Image
+            </div>
+        </div>
+
+        <!-- FORM -->
+        <div class="form-panel">
+            <h3>New Book Registration</h3>
+
+			<form th:action="@{/save}" method="post" enctype="multipart/form-data">
+			    <div class="mb-3">
+			        <label class="form-label">Book Name</label>
+			        <input type="text" name="name" class="form-control" required>
+			    </div>
+
+			    <div class="mb-3">
+			        <label class="form-label">Author</label>
+			        <input type="text" name="author" class="form-control">
+			    </div>
+
+			    <div class="mb-3">
+			        <label class="form-label">Price</label>
+			        <input type="number" name="price" class="form-control">
+			    </div>
+
+			    <div class="mb-3">
+			        <label class="form-label">Book Description</label>
+			        <textarea name="description" rows="1" class="form-control"></textarea>
+			    </div>
+
+			    <div class="mb-3">
+			        <label class="form-label">Upload Book Image</label>
+			        <input type="file"
+			               name="imageFile" 
+			               class="form-control"
+			               accept="image/*"
+			               onchange="previewImage(event)">
+			    </div>
+
+			    <button type="submit" class="btn btn-primary w-100">Save Book</button>
+			</form>
+        </div>
+
+    </div>
+</div>
+
+<!-- JS FOR IMAGE PREVIEW -->
+<script>
+    function previewImage(event) {
+        const previewBox = document.getElementById('previewBox');
+        const file = event.target.files[0];
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                previewBox.innerHTML = `<img src="${e.target.result}" alt="Book Image">`;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

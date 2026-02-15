@@ -1,0 +1,17 @@
+target/
+
+
+.project
+.classpath
+.settings/
+.project
+.classpath
+.settings/
+
+
+*.iml
+.idea/
+
+.env
+application-*.yml
+application-*.properties

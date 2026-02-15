@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Book Store | Shopping Cart</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <script src="https://kit.fontawesome.com/0faddc1af8.js" crossorigin="anonymous"></script>
+
+    <style>
+        body {
+           background: linear-gradient(135deg, #c7c6ff, #eaeaff);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .navbar {
+            background: #111 !important;
+        }
+
+        /* CART BOX */
+        .cart-box {
+            max-width: 900px;
+            margin: 70px auto;
+            background: #fff;
+            border-radius: 20px;
+            padding: 30px 35px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.12);
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .cart-title {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .remove-all {
+            font-size: 14px;
+            color: red;
+            text-decoration: none;
+        }
+
+        /* CART ITEM */
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .book-img {
+            width: 60px;
+            height: 90px;
+            background: #f1f3ff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #777;
+        }
+
+        .book-info {
+            flex: 1;
+            padding-left: 20px;
+        }
+
+        .book-author {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .book-name {
+            font-size: 14px;
+            color: #777;
+        }
+
+        /* QUANTITY */
+        .qty-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-right: 30px;
+        }
+
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #eee;
+            font-weight: bold;
+        }
+
+        .price-box {
+            width: 80px;
+            text-align: right;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .remove-link {
+            font-size: 14px;
+            color: red;
+            text-decoration: none;
+            margin-left: 25px;
+        }
+
+        /* FOOTER */
+        .cart-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        .subtotal-box {
+            text-align: right;
+            margin-right: 30px;
+        }
+
+        .subtotal-box small {
+            color: #777;
+        }
+
+        .subtotal-box h4 {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .checkout-btn {
+            background: #9ec5f8;
+            color: #000;
+            border: none;
+            padding: 10px 35px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+
+<body>
+
+	<!-- NAVBAR -->
+	<nav class="navbar navbar-expand-lg navbar-dark">
+	    <div class="container-fluid">
+	        <a class="navbar-brand" href="/home" style="padding-left: 20px;">Book Store</a>
+	        <div class="collapse navbar-collapse">
+	            <ul class="navbar-nav me-auto" style="padding-left: 30%;">
+	                <li class="nav-item"><a class="nav-link" href="/home">Home</a></li>
+	                <li class="nav-item"><a class="nav-link" href="/available_books">Available Books</a></li>
+	                <li class="nav-item"><a class="nav-link" href="/book_register">New Book Register</a></li>
+	            </ul>
+
+	            
+	        </div>
+	    </div>
+	</nav>
+
+<!-- CART -->
+<div class="cart-box">
+
+    <!-- HEADER -->
+    <div class="cart-header">
+        <div class="cart-title">Shopping Cart</div>
+        <a href="#" class="remove-all">Remove all</a>
+    </div>
+
+    <!-- ITEMS -->
+    <div th:each="b : ${myBook}" class="cart-item">
+
+		<div class="book-img">
+		    <th:block th:with="originalBook=${bookService.findById(b.id)}">
+		        
+		        <img th:if="${originalBook != null}" 
+		             th:src="@{'/images/' + ${originalBook.image}}" 
+		             alt="Book Cover" 
+		             style="width:100%; height:100%; object-fit:cover; border-radius:10px;">
+		        
+		        <div th:unless="${originalBook != null}" 
+		             style="display:flex; align-items:center; justify-content:center; height:100%; color:#999;">
+		             No Image
+		        </div>
+		        
+		    </th:block>
+		</div>
+
+        <div class="book-info">
+			<div class="book-author" th:text="${b.author}"></div>
+            <div class="book-name" th:text="${b.name}"></div>
+            
+        </div>
+
+        <!-- QUANTITY UI -->
+        <div class="qty-box">
+			<button class="qty-btn minus">−</button>
+			<span class="qty">1</span>
+			<button class="qty-btn plus">+</button>
+        </div>
+
+        <!-- PRICE -->
+        <div class="price-box">
+			₹<span class="item-total" th:text="${b.price}"></span>
+        </div>
+
+        <!-- REMOVE -->
+        <a class="remove-link"
+           th:href="@{/deleteMyList/{id}(id=${b.id})}">
+            Remove
+        </a>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="cart-footer">
+        <div class="subtotal-box">
+            <small>Sub-Total</small>
+            <h4>
+                ₹
+				<span id="subtotal"
+				      th:text="${#numbers.formatDecimal(#aggregates.sum(myBook.![price]), 1, 2)}">
+				</span>
+            </h4>
+			<small>
+			    <span id="itemCount" th:text="${#lists.size(myBook)}"></span> items
+			</small>
+        </div>
+		<button class="checkout-btn" id="checkoutBtn">Checkout</button>
+    </div>
+
+</div>
+<script>
+    function updateCartSummary() {
+        let totalPrice = 0;
+        let totalItems = 0;
+
+        document.querySelectorAll(".cart-item").forEach(item => {
+            const qty = parseInt(item.querySelector(".qty").innerText);
+            const itemTotal = parseFloat(item.querySelector(".item-total").innerText);
+
+            totalItems += qty;
+            totalPrice += itemTotal;
+        });
+
+        document.getElementById("subtotal").innerText = totalPrice.toFixed(2);
+        document.getElementById("itemCount").innerText = totalItems;
+    }
+
+    document.querySelectorAll(".cart-item").forEach(item => {
+
+        const minusBtn = item.querySelector(".qty-btn.minus");
+        const plusBtn = item.querySelector(".qty-btn.plus");
+        const qtySpan = item.querySelector(".qty");
+        const priceSpan = item.querySelector(".item-total");
+
+        const basePrice = parseFloat(priceSpan.innerText);
+
+        minusBtn.addEventListener("click", () => {
+            let qty = parseInt(qtySpan.innerText);
+            if (qty > 1) {
+                qty--;
+                qtySpan.innerText = qty;
+                priceSpan.innerText = (basePrice * qty).toFixed(2);
+                updateCartSummary();
+            }
+        });
+
+        plusBtn.addEventListener("click", () => {
+            let qty = parseInt(qtySpan.innerText);
+            qty++;
+            qtySpan.innerText = qty;
+            priceSpan.innerText = (basePrice * qty).toFixed(2);
+            updateCartSummary();
+        });
+
+    });
+</script>
+<script src="https://js.stripe.com/v3/"></script>
+
+<script>
+    const stripe = Stripe("pk_test_51SgsSTB95NY3nN1t25xDMg7zXWfzWqSA9dnqWUbzGchb418XyJOrV8M7aomwrjKCehwHfNf84QSIeJMEagaWIFeS00Y7T17Fer");
+
+    document.getElementById("checkoutBtn").addEventListener("click", async () => {
+
+        const amount = parseFloat(document.getElementById("subtotal").innerText);
+
+        if (amount <= 0) {
+            alert("Cart is empty ❌");
+            return;
+        }
+
+        try {
+            const response = await fetch("/payment/create-checkout-session?amount=" + amount, {
+                method: "POST"
+            });
+
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+
+            const data = await response.json();
+
+            // 🔥 Redirect to Stripe Checkout
+            window.location.href = data.url;
+
+        } catch (error) {
+            alert("Payment error ❌");
+            console.error(error);
+        }
+    });
+</script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
